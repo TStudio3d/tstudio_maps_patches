@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 name 'tstudio_zpatch_ext_vineyardmansion_unclejust_vineyard'
 description 'Fix for Vineyard Mansion & Unclejust Vineyard'

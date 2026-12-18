@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 name 'tstudio_zpatch_ext_hillmansion_brofx_mansion17'
 description 'Fix for Hill Mansion & brofx Mansion 17'

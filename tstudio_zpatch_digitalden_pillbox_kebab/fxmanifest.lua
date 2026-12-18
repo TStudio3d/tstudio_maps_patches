@@ -2,7 +2,7 @@ fx_version 'cerulean'
 lua54 'yes'
 
 name 'tstudio_zpatch_digitalden_pillbox_kebab'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 author 'tstudio'
 description "Fix for Digital Den & Pillbox & Kebab King"
@@ -12,4 +12,5 @@ this_is_a_map 'yes'
 
 escrow_ignore {
   'stream/*.*',
+  'stream_enhanced/*.*',
 }

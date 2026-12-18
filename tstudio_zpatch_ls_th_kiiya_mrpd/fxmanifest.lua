@@ -1,6 +1,6 @@
 fx_version 'cerulean'
 lua54 'yes'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 author 'tstudio'
 description 'Fix for Legion Square, Tropical Heights & Kiiya MRPD'
@@ -10,5 +10,6 @@ this_is_a_map 'yes'
 
 escrow_ignore {
   'stream/*.*',
+  'stream_enhanced/*.*',
 }
 dependency '/assetpacks'

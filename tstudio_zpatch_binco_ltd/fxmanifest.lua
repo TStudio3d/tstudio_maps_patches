@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 lua54 'yes'
 
 name 'tstudio_zpatch_binco_ltd'
@@ -11,4 +11,5 @@ this_is_a_map 'yes'
 
 escrow_ignore {
   'stream/*.*',
+  'stream_enhanced/*.*',
 }

@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 name 'tstudio_zpatch_ext_hillmansion_k4mb1_westonmansion'
 description 'Fix for Hill Mansion & K4mb1 Weston Mansion'

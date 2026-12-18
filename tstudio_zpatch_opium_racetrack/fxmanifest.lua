@@ -1,6 +1,6 @@
 fx_version 'cerulean'
 lua54 'yes'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 author 'tstudio'
 description 'Opium & Racetrack fix'
@@ -10,4 +10,5 @@ this_is_a_map 'yes'
 
 escrow_ignore {
   'stream/*.*',
+  'stream_enhanced/*.*',
 }

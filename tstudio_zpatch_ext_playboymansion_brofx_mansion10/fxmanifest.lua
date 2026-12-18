@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 name 'tstudio_zpatch_ext_playboymansion_brofx_mansion10'
 description 'Fix for Playboy Mansion & brofx Mansion 10'

@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 lua54 'yes'
 
 name 'tstudio_zpatch_mrpark_th_nteam_legion2'

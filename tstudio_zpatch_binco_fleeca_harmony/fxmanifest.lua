@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 description 'Fix for Fleeca & Binco Harmony'
 author 'TStudio'

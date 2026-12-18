@@ -1,5 +1,5 @@
 fx_version 'cerulean'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 name 'tstudio_zpatch_ext_japanesemansion_brofx_mansion14'
 description 'Fix for Japanese Mansion & brofx Mansion 14'

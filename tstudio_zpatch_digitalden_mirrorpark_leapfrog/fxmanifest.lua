@@ -2,7 +2,7 @@ fx_version 'cerulean'
 lua54 'yes'
 
 name 'tstudio_zpatch_digitalden_mirrorpark_leapfrog'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 author 'tstudio'
 description "Fix for Digital Den & Ext Mirrorpark Hood & Leapfrog"

@@ -1,6 +1,6 @@
 fx_version 'cerulean'
 lua54 'yes'
-game 'gta5'
+games { 'gta5', 'gta5enhanced' }
 
 author 'tstudio'
 description "Fix for VW-Park & Kiiya VWPD"
