@@ -5,9 +5,9 @@ name: Release
 # go-live card the map repos post, with the service bot's "Post to #changelog"
 # button.
 #
-# Two branches, two downloads. main holds the Legacy patches, the enhanced
-# branch the same patches for FiveM for GTAV Enhanced: same layout, but every
-# stream folder holds the files converted with Alchemist.
+# Two branches, two downloads. main holds the Legacy patches, each with a
+# stream folder; the enhanced branch the same patches for FiveM for GTAV
+# Enhanced, each with a stream_enhanced folder of files converted with Alchemist.
 # Every release attaches both, under fixed names so the docs can link
 # .../releases/latest/download/<name>:
 #   tstudio_maps_patches_legacy.zip    from the release tag on main

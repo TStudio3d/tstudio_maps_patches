@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Builds the two patch downloads of a release from two checkouts of this repo.
 
-The repo keeps two branches with the same layout, one stream/ folder per patch:
-  main      the Legacy patches
-  enhanced  the same patches for FiveM for GTAV Enhanced: stream/ holds the files converted
-            with Alchemist, and the manifests declare gta5enhanced
+The repo keeps two branches:
+  main      the Legacy patches, each with a stream/ folder
+  enhanced  the same patches for FiveM for GTAV Enhanced, each with a stream_enhanced/ folder
+            holding the files converted with Alchemist, and manifests that declare gta5enhanced
 
-  tstudio_maps_patches_legacy.zip    from main
-  tstudio_maps_patches_enhanced.zip  from enhanced
+  tstudio_maps_patches_legacy.zip    from main: every patch with stream/
+  tstudio_maps_patches_enhanced.zip  from enhanced: every patch with stream_enhanced/
 
 Both hold one top folder, [tstudio_maps_patches], that goes into resources/ as it is. Root
 files (README, .github, .gitignore) stay out.
@@ -15,13 +15,15 @@ files (README, .github, .gitignore) stay out.
 The enhanced branch is compared with main, and every gap is a warning, never a failure, so a
 Legacy fix can always ship:
   - a patch on main that is missing on enhanced is not in the Enhanced download;
-  - a stream file on main without its counterpart on enhanced is missing on Enhanced;
-  - a stream file on enhanced that is byte for byte main's Legacy file was never converted
-    (Alchemist changes every type but .ymf). It is left out of the Enhanced download, where a
-    Legacy model can crash the game;
+  - a stream file on main without its counterpart in stream_enhanced/ is missing on Enhanced;
+  - a stream/ folder on enhanced (it arrives when main is merged in) holds Legacy files and
+    never reaches the Enhanced download; convert it into stream_enhanced/;
+  - a file in stream_enhanced/ that is byte for byte main's Legacy file was never converted
+    (Alchemist changes every type but .ymf) and is left out too, since a Legacy model can
+    crash the game on Enhanced;
   - any other file that differs (lua, xml; not fxmanifest.lua, which differs on purpose) means
     enhanced has not caught up with main.
-The run fails only when enhanced holds no converted file at all.
+The run fails only when enhanced holds no stream_enhanced/ file at all.
 
 Usage: build-downloads.py <main checkout> <enhanced checkout> <output dir>
 """
@@ -58,23 +60,27 @@ def tracked(root):
     return files
 
 
-def in_stream(path):
-    return 'stream' in path.split('/')
+def inside(path, folder):
+    return folder in path.split('/')
 
 
 def resources(files):
     return {os.path.dirname(f) for f in files if os.path.basename(f) == 'fxmanifest.lua'}
 
 
-def streamed(files):
-    """{resource: {bare file name}} of the stream folders; FiveM streams by bare name."""
+def streamed(files, folder):
+    """{resource: {bare file name}} of one stream folder; FiveM streams by bare name."""
     seen = {}
     for f in files:
         parts = f.split('/')
-        if 'stream' in parts:
-            owner = '/'.join(parts[:parts.index('stream')])
+        if folder in parts:
+            owner = '/'.join(parts[:parts.index(folder)])
             seen.setdefault(owner, set()).add(parts[-1].lower())
     return seen
+
+
+def as_legacy(path):
+    return path.replace('/stream_enhanced/', '/stream/', 1)
 
 
 def head(root):
@@ -84,31 +90,35 @@ def head(root):
 
 main, enh = tracked(main_dir), tracked(enh_dir)
 main_res, enh_res = resources(main), resources(enh)
-main_stream, enh_stream = streamed(main), streamed(enh)
-converted = [f for f, blob in enh.items() if in_stream(f) and main.get(f) != blob]
-not_converted = sorted(f for f, blob in enh.items()
-                       if in_stream(f) and main.get(f) == blob
+main_stream, enh_converted = streamed(main, 'stream'), streamed(enh, 'stream_enhanced')
+enh_files = [f for f in enh if inside(f, 'stream_enhanced')]
+not_converted = sorted(f for f in enh_files if main.get(as_legacy(f)) == enh[f]
                        and not f.lower().endswith(SAME_ON_BOTH))
+legacy_on_enh = sorted({'/'.join(f.split('/')[:f.split('/').index('stream')])
+                        for f in enh if inside(f, 'stream')})
 print(f'main {head(main_dir)}: {len(main_res)} patches | enhanced {head(enh_dir)}: '
-      f'{len(enh_res)} patches, {len(converted)} converted stream files')
+      f'{len(enh_res)} patches, {len(enh_files)} files in stream_enhanced')
 
-if not converted:
-    print('::error::The enhanced checkout holds no converted stream file, so the Enhanced '
-          'download would only repeat the Legacy one.')
+if not enh_files:
+    print('::error::The enhanced checkout has no stream_enhanced file at all, so the Enhanced '
+          'download would hold no map files.')
     sys.exit(1)
 
 for r in sorted(main_res - enh_res):
     warn(f'{r} is not on the enhanced branch yet: not in the Enhanced download.')
 for r in sorted(main_res & enh_res):
-    missing = sorted(main_stream.get(r, set()) - enh_stream.get(r, set()))
+    missing = sorted(main_stream.get(r, set()) - enh_converted.get(r, set()))
     if missing:
         warn(f'{r}: {len(missing)} stream file(s) without an Enhanced version: '
              f'{", ".join(missing[:10])}')
+if legacy_on_enh:
+    warn(f'{len(legacy_on_enh)} patch(es) on enhanced still have a Legacy stream folder, left out '
+         f'of the Enhanced download; convert it into stream_enhanced: {", ".join(legacy_on_enh[:10])}')
 if not_converted:
-    warn(f'{len(not_converted)} stream file(s) on enhanced are still the Legacy version, left '
-         f'out of the Enhanced download until converted: {", ".join(not_converted[:10])}')
+    warn(f'{len(not_converted)} file(s) in stream_enhanced are still the Legacy version, left out '
+         f'of the Enhanced download until converted: {", ".join(not_converted[:10])}')
 behind = sorted(f for f, blob in main.items()
-                if not in_stream(f) and os.path.basename(f) != 'fxmanifest.lua'
+                if not inside(f, 'stream') and os.path.basename(f) != 'fxmanifest.lua'
                 and f in enh and enh[f] != blob)
 if behind:
     warn(f'{len(behind)} file(s) differ between main and enhanced, so enhanced has not caught up '
@@ -128,8 +138,8 @@ def build(name, root, files, skip):
 
 
 skip_enh = set(not_converted)
-build(LEGACY, main_dir, main, lambda f: 'stream_enhanced' in f.split('/'))
-build(ENHANCED, enh_dir, enh, lambda f: f in skip_enh or 'stream_enhanced' in f.split('/'))
+build(LEGACY, main_dir, main, lambda f: inside(f, 'stream_enhanced'))
+build(ENHANCED, enh_dir, enh, lambda f: f in skip_enh or inside(f, 'stream'))
 
 summary = os.environ.get('GITHUB_STEP_SUMMARY')
 if summary:
