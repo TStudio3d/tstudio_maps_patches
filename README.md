@@ -27,7 +27,7 @@ Every release comes with two downloads. Take the one that matches your server:
 
 Unzip it into your `resources` folder. It holds the `[tstudio_maps_patches]` folder with every patch, built for your game version.
 
-The Legacy patches live on `main`, the Enhanced ones on the `enhanced` branch.
+The Legacy patches live on `main` (each with a `stream` folder), the Enhanced ones on the `enhanced` branch (each with a `stream_enhanced` folder).
 
 ## 📋 Requirements
 
