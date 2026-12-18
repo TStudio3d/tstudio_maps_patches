@@ -12,5 +12,4 @@ this_is_a_map 'yes'
 
 escrow_ignore {
   'stream/*.*',
-  'stream_enhanced/*.*',
 }
