@@ -1,22 +1,87 @@
 name: Release
 
 # The patches ship straight from this repo, not through the Cfx.re portal, so a
-# release here only has to announce itself: the same green go-live card the map
-# repos post, with the service bot's "Post to #changelog" button.
+# release here builds its own downloads and announces itself: the same green
+# go-live card the map repos post, with the service bot's "Post to #changelog"
+# button.
+#
+# Two branches, two downloads. main holds the Legacy patches (stream), the
+# enhanced branch the same patches for FiveM for GTAV Enhanced (stream_enhanced).
+# Every release attaches both, under fixed names so the docs can link
+# .../releases/latest/download/<name>:
+#   tstudio_maps_patches_legacy.zip    from the release tag on main
+#   tstudio_maps_patches_enhanced.zip  from the enhanced branch as it is right now
+# So bring enhanced up to date before you publish a release. The run log and
+# summary list every gap between the two branches (.github/scripts/build-downloads.py).
+# The docs link the LATEST release: a release without the two zips breaks both
+# links, which is why the card waits for them.
 on:
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Post the card again for an existing release tag, e.g. v1.0.0'
+        description: 'Release tag, e.g. v1.0.8 (dry-run: any branch or tag of main to package)'
         required: true
+      mode:
+        description: 'card = post the go-live card again | downloads = build both zips and attach them to the release | dry-run = build both zips as a run artifact only, nothing is attached or posted'
+        type: choice
+        options: [card, downloads, dry-run]
+        default: card
+      enhanced_ref:
+        description: 'Where the Enhanced download comes from'
+        default: enhanced
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  downloads:
+    if: ${{ github.event_name == 'release' || inputs.mode != 'card' }}
+    runs-on: ubuntu-latest
+    env:
+      REF: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      # The script comes from this workflow's own commit, so attaching the
+      # downloads to a release cut before it existed works too.
+      - uses: actions/checkout@v4
+        with:
+          path: ci
+          sparse-checkout: .github
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
+          path: legacy
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.enhanced_ref || 'enhanced' }}
+          path: enhanced
+
+      - name: Build the Legacy and Enhanced downloads
+        run: python3 ci/.github/scripts/build-downloads.py legacy enhanced "$RUNNER_TEMP/dist"
+
+      # --clobber: a re-run replaces the zips instead of failing on the names.
+      - name: Attach both downloads to the release
+        if: ${{ github.event_name == 'release' || inputs.mode == 'downloads' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$REF" "$RUNNER_TEMP"/dist/*.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Keep both downloads as a run artifact
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: patches-downloads
+          path: ${{ runner.temp }}/dist/*.zip
+          retention-days: 3
+
+  # After the downloads, so the card never announces a release whose links
+  # still 404. A failed download build leaves the card out and the run red.
   discord:
+    needs: downloads
+    if: ${{ always() && (github.event_name == 'release' || inputs.mode == 'card') && needs.downloads.result != 'failure' && needs.downloads.result != 'cancelled' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

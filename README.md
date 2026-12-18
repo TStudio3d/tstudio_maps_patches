@@ -16,6 +16,19 @@ This repository contains **58+ map patches** that work exclusively with **TStudi
 - **🌊 Pearls Water Patches**: 4 water compatibility fixes
 - **🎢 Theme Park Patches**: 2 RTX themepark variants
 
+## ⬇️ Download
+
+Every release comes with two downloads. Take the one that matches your server:
+
+| Your server | Download |
+|---|---|
+| FiveM Legacy (`FXServer.exe`) | [tstudio_maps_patches_legacy.zip](https://github.com/TStudio3d/tstudio_maps_patches/releases/latest/download/tstudio_maps_patches_legacy.zip) |
+| FiveM for GTAV Enhanced (`cfx-server.exe`) | [tstudio_maps_patches_enhanced.zip](https://github.com/TStudio3d/tstudio_maps_patches/releases/latest/download/tstudio_maps_patches_enhanced.zip) |
+
+Unzip it into your `resources` folder. It holds the `[tstudio_maps_patches]` folder with every patch, each with only the stream folder your server loads.
+
+The Legacy patches live on `main`, the Enhanced ones on the `enhanced` branch.
+
 ## 📋 Requirements
 
 - **TStudio Maps** system installed
